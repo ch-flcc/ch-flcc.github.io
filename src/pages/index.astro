@@ -1,0 +1,485 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import foto from '../assets/foto.jpg';
+import { perfil, sobreMi, experiencia, proyectos, habilidades, formacion } from '../data/perfil';
+
+const og = await getImage({ src: foto, width: 600, height: 600, format: 'jpg' });
+const anio = new Date().getFullYear();
+const nav = [
+  ['sobre-mi', 'Sobre mí'],
+  ['experiencia', 'Experiencia'],
+  ['proyectos', 'Proyectos'],
+  ['habilidades', 'Habilidades'],
+  ['contacto', 'Contacto'],
+];
+---
+
+<Base
+  title={`${perfil.nombre} · ${perfil.titulo}`}
+  description={`Portafolio de ${perfil.nombre}, ${perfil.titulo.toLowerCase()} en Lima, Perú: SOC y Blue Team, SIEM y SOAR, seguridad de redes, soporte TI y desarrollo web.`}
+  image={og.src}
+>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#inicio" aria-label="Ir al inicio">fredi<span>.chipa</span></a>
+      <nav aria-label="Secciones">
+        <ul>
+          {nav.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <section id="inicio" class="hero">
+      <div class="container hero-grid">
+        <div>
+          <p class="eyebrow">Hola, soy</p>
+          <h1>{perfil.nombre}</h1>
+          <p class="hero-title">{perfil.titulo}</p>
+          <p class="hero-sub">{perfil.subtitulo}</p>
+          <p class="hero-text">{perfil.resumen}</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#proyectos">Ver proyectos</a>
+            <a class="btn btn-ghost" href="#contacto">Contactar</a>
+          </div>
+          <p class="hero-meta">📍 {perfil.ubicacion} · Disponibilidad inmediata · Remoto o presencial</p>
+        </div>
+        <Image
+          src={foto}
+          alt={`Foto de ${perfil.nombre}`}
+          width={320}
+          height={320}
+          widths={[220, 320, 480]}
+          sizes="(max-width: 760px) 220px, 320px"
+          class="hero-photo"
+          loading="eager"
+        />
+      </div>
+    </section>
+
+    <section id="sobre-mi">
+      <div class="container narrow">
+        <h2 class="section-title">Sobre mí</h2>
+        {sobreMi.map((p) => <p class="about">{p}</p>)}
+      </div>
+    </section>
+
+    <section id="experiencia">
+      <div class="container">
+        <h2 class="section-title">Experiencia</h2>
+        <p class="section-lead">Dónde aplico lo que sé todos los días.</p>
+        {
+          experiencia.map((e) => (
+            <article class="job">
+              <div class="job-head">
+                <div>
+                  <h3>{e.cargo}</h3>
+                  <p class="job-company">{e.empresa}</p>
+                </div>
+                <p class="job-date">{e.periodo}</p>
+              </div>
+              <ul class="job-list">
+                {e.puntos.map((p) => <li>{p}</li>)}
+              </ul>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section id="proyectos">
+      <div class="container">
+        <h2 class="section-title">Proyectos</h2>
+        <p class="section-lead">Laboratorios que monté, ataqué y documenté. Cada uno tiene su repositorio con configuración y evidencias.</p>
+        <div class="grid">
+          {
+            proyectos.map((p) => (
+              <article class:list={['card', { featured: p.destacado }]}>
+                <h3>{p.nombre}</h3>
+                <p class="card-text">{p.resumen}</p>
+                {p.puntos.length > 0 && (
+                  <ul class="card-list">
+                    {p.puntos.map((x) => <li>{x}</li>)}
+                  </ul>
+                )}
+                <ul class="tags">
+                  {p.tags.map((t) => <li>{t}</li>)}
+                </ul>
+                <a class="card-link" href={p.repo} target="_blank" rel="noopener noreferrer">
+                  Ver repositorio →
+                </a>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section id="habilidades">
+      <div class="container">
+        <h2 class="section-title">Habilidades</h2>
+        <p class="section-lead">Herramientas que uso en el trabajo y en mis laboratorios.</p>
+        <div class="skills">
+          {
+            habilidades.map((h) => (
+              <div class="skill-group">
+                <h3>{h.grupo}</h3>
+                <ul class="tags">
+                  {h.items.map((i) => <li>{i}</li>)}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+        <div class="edu">
+          <div>
+            <h3>Formación</h3>
+            <p><strong>{formacion.carrera}</strong> — {formacion.institucion}</p>
+            <p class="muted">{formacion.estado}</p>
+          </div>
+          <div>
+            <h3>Certificaciones</h3>
+            <ul class="job-list">
+              {formacion.certificaciones.map((c) => <li>{c}</li>)}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contacto">
+      <div class="container narrow center">
+        <h2 class="section-title">Contacto</h2>
+        <p class="section-lead center-lead">
+          ¿Tienes una vacante en SOC, soporte TI, NOC o desarrollo web? Escríbeme y conversamos.
+        </p>
+        <div class="contact">
+          <a class="btn btn-primary" href={`mailto:${perfil.email}`}>✉ {perfil.email}</a>
+          <a class="btn btn-ghost" href={perfil.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a class="btn btn-ghost" href={perfil.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>© {anio} {perfil.nombre} · Hecho con Astro y desplegado en GitHub Pages</p>
+    </div>
+  </footer>
+</Base>
+
+<style>
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(15, 23, 32, 0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .topbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 4rem;
+  }
+
+  .brand {
+    font-weight: 700;
+    color: var(--text);
+    font-size: 1.1rem;
+    white-space: nowrap;
+  }
+
+  .brand span {
+    color: var(--accent);
+  }
+
+  nav ul {
+    display: flex;
+    gap: 1.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  nav a {
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  nav a:hover {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .hero {
+    padding: 5.5rem 0 5rem;
+    background:
+      radial-gradient(circle at 85% 20%, rgba(43, 181, 150, 0.16), transparent 45%),
+      var(--bg);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .eyebrow {
+    color: var(--accent);
+    font-weight: 600;
+    margin: 0 0 0.4rem;
+  }
+
+  h1 {
+    font-size: clamp(2.1rem, 5vw, 3.3rem);
+  }
+
+  .hero-title {
+    font-size: clamp(1.15rem, 2.5vw, 1.5rem);
+    font-weight: 600;
+    margin: 0.6rem 0 0.2rem;
+  }
+
+  .hero-sub {
+    color: var(--accent);
+    margin: 0 0 1.2rem;
+  }
+
+  .hero-text {
+    color: var(--muted);
+    max-width: 56ch;
+    margin: 0 0 1.8rem;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+
+  .hero-meta {
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin: 1.6rem 0 0;
+  }
+
+  .hero-photo {
+    width: 320px;
+    height: 320px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 4px solid var(--accent-strong);
+    box-shadow: 0 0 0 10px rgba(43, 181, 150, 0.08);
+  }
+
+  .narrow {
+    max-width: 760px;
+  }
+
+  .about {
+    color: var(--muted);
+    font-size: 1.05rem;
+    margin: 1.2rem 0 0;
+  }
+
+  .job {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.8rem;
+  }
+
+  .job-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  .job h3 {
+    font-size: 1.15rem;
+  }
+
+  .job-company {
+    color: var(--accent);
+    margin: 0.2rem 0 0;
+  }
+
+  .job-date {
+    color: var(--muted);
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .job-list,
+  .card-list {
+    margin: 0;
+    padding-left: 1.2rem;
+    color: var(--muted);
+  }
+
+  .job-list li + li,
+  .card-list li + li {
+    margin-top: 0.4rem;
+  }
+
+  .job-list li::marker,
+  .card-list li::marker {
+    color: var(--accent);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.4rem;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.6rem;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent-strong);
+  }
+
+  .card.featured {
+    border-color: var(--accent-strong);
+  }
+
+  .card h3 {
+    font-size: 1.1rem;
+  }
+
+  .card-text {
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .card-list {
+    font-size: 0.92rem;
+  }
+
+  .card-link {
+    margin-top: auto;
+    font-weight: 600;
+  }
+
+  .skills {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.6rem 2rem;
+  }
+
+  .skill-group h3,
+  .edu h3 {
+    font-size: 1rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .edu {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+    margin-top: 3rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .edu p {
+    margin: 0;
+  }
+
+  .muted {
+    color: var(--muted);
+  }
+
+  .center {
+    text-align: center;
+  }
+
+  .center-lead {
+    margin-inline: auto;
+  }
+
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.8rem;
+  }
+
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 1.8rem 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+  }
+
+  .footer p {
+    margin: 0;
+  }
+
+  @media (max-width: 760px) {
+    section {
+      padding: 3.5rem 0;
+    }
+
+    .topbar-inner {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.2rem;
+      padding: 0.7rem 0 0.4rem;
+    }
+
+    nav ul {
+      flex-wrap: wrap;
+      gap: 0.15rem 1.1rem;
+      padding-bottom: 0.4rem;
+    }
+
+    nav a {
+      white-space: nowrap;
+    }
+
+    .hero {
+      padding: 3rem 0;
+    }
+
+    .hero-grid {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    .hero-photo {
+      order: -1;
+      width: 160px;
+      height: 160px;
+    }
+
+    .grid {
+      grid-template-columns: 1fr;
+    }
+
+    .job {
+      padding: 1.3rem;
+    }
+  }
+</style>
